@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import Configurator from "@/components/configurator";
+import { getCatalogueEntry } from "@/lib/catalogue";
 import { getProduct, PRODUCTS } from "@/lib/products";
 
 /**
@@ -13,11 +15,12 @@ export function generateStaticParams() {
 export default async function ProductPage({ params }: PageProps<"/products/[product]">) {
   const product = getProduct((await params).product);
   if (!product) notFound();
+  const entry = getCatalogueEntry(product.slug);
 
   return (
     <main className="grid gap-4 p-6">
       <h1 className="text-2xl font-bold">{product.label.replace("\n", " ")}</h1>
-      {/* TODO: product details + quote */}
+      {entry && <Configurator key={entry.slug} entry={entry} />}
     </main>
   );
 }
