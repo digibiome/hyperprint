@@ -1,0 +1,173 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CATALOGUE } from "../catalogue/index.ts";
+import { defaultSelection } from "../catalogue/selection.ts";
+import type { CatalogueEntry } from "../catalogue/types.ts";
+import { calculateQuote } from "./calculate.ts";
+import { checkPrices } from "./check.ts";
+import { PRICES, quoteFor } from "./index.ts";
+import { formatSen, parseRinggit, toSen } from "./money.ts";
+import type { PriceRule } from "./types.ts";
+
+const specs = { function: "", safeArea: "", bleed: "", artwork: "", leadTime: "" };
+const options = [
+  {
+    id: "size",
+    label: "Size",
+    choices: [
+      { id: "s", label: "Small" },
+      { id: "l", label: "Large" },
+    ],
+  },
+  {
+    id: "finish",
+    label: "Finish",
+    choices: [
+      { id: "none", label: "None" },
+      { id: "matt", label: "Matt" },
+    ],
+  },
+];
+
+// Its own numbers, so changing the sample or adding real prices can't break the maths tests.
+const listed: CatalogueEntry = { slug: "flyer", options, quantity: { choices: [100, 200] }, specs };
+const listedPrice: PriceRule = {
+  slug: "flyer",
+  base: { kind: "list", by: "size", totals: { s: { 100: "35", 200: "60.50" }, l: { 100: "50", 200: "90" } } },
+  extras: { finish: { matt: { once: "5", each: "0.055", percent: 10 } } },
+};
+const counted: CatalogueEntry = { slug: "sticker", options, quantity: { min: 1, max: 1000, step: 1 }, specs };
+const countedPrice: PriceRule = {
+  slug: "sticker",
+  base: {
+    kind: "each",
+    setup: "20",
+    bands: [
+      { from: 1, each: "0.333" },
+      { from: 100, each: "0.25" },
+    ],
+  },
+  extras: { size: { l: { percent: 50 } } },
+};
+const pick = (size: string, finish: string, quantity: number) => ({ options: { size, finish }, quantity });
+
+test("ringgit is read exactly, and typos are refused", () => {
+  assert.equal(parseRinggit("12.50"), 125_000);
+  assert.equal(parseRinggit("0.0550"), 550);
+  assert.equal(parseRinggit("7"), 70_000);
+  for (const bad of ["", "RM5", "1,000", "-1", ".5", "1.", "0.12345", "1e3", " 1"]) {
+    assert.throws(() => parseRinggit(bad), /isn't a price/, bad);
+  }
+});
+
+test("half a sen rounds up", () => {
+  assert.deepEqual([49, 50, 149, 150].map(toSen), [0, 1, 1, 2]);
+});
+
+test("amounts are shown in ringgit and sen", () => {
+  assert.equal(formatSen(123_456), "RM 1,234.56");
+  assert.equal(formatSen(50), "RM 0.50");
+});
+
+test("a price list gives the total for that row and quantity", () => {
+  assert.equal(calculateQuote(listed, listedPrice, pick("s", "none", 200)).totalSen, 60_50);
+  assert.equal(calculateQuote(listed, listedPrice, pick("l", "none", 100)).totalSen, 50_00);
+});
+
+test("extras add up: once, per piece, and a percentage of the base", () => {
+  const quote = calculateQuote(listed, listedPrice, pick("s", "matt", 100));
+  // 5.00 once + 100 × 0.055 + 10% of 35.00
+  assert.deepEqual(quote.lines, [
+    { label: "Base price", sen: 35_00 },
+    { label: "Finish: Matt", sen: 14_00 },
+  ]);
+  assert.equal(quote.totalSen, 49_00);
+});
+
+test("per-piece prices follow the band, and setup is charged once", () => {
+  const total = (quantity: number) => calculateQuote(counted, countedPrice, pick("s", "none", quantity)).totalSen;
+  assert.equal(total(1), 20_33);
+  assert.equal(total(99), 20_00 + 32_97);
+  assert.equal(total(100), 20_00 + 25_00);
+});
+
+test("percentages don't apply to setup", () => {
+  assert.equal(calculateQuote(counted, countedPrice, pick("l", "none", 100)).totalSen, 20_00 + 25_00 + 12_50);
+});
+
+test("the lines always add up to the total", () => {
+  for (let quantity = 1; quantity <= 1000; quantity += 7) {
+    const quote = calculateQuote(counted, countedPrice, pick("l", "none", quantity));
+    assert.equal(
+      quote.lines.reduce((sum, line) => sum + line.sen, 0),
+      quote.totalSen,
+    );
+    assert.ok(Number.isSafeInteger(quote.totalSen));
+  }
+});
+
+test("a gap in the prices throws instead of giving a price", () => {
+  assert.throws(() => calculateQuote(listed, listedPrice, pick("s", "none", 150)), /no price for s × 150/);
+});
+
+test("the prices the site uses have no mistakes", () => {
+  assert.deepEqual(checkPrices(PRICES, CATALOGUE), []);
+});
+
+for (const entry of CATALOGUE) {
+  test(`${entry.slug}: every option can be priced`, () => {
+    const start = defaultSelection(entry);
+    for (const group of entry.options) {
+      for (const choice of group.choices) {
+        const result = quoteFor(entry.slug, { ...start, options: { ...start.options, [group.id]: choice.id } });
+        assert.ok(result.ok && result.quote.totalSen > 0, `${group.id} ${choice.id}`);
+      }
+    }
+  });
+}
+
+test("a request from the browser is checked, and a price it sends is ignored", () => {
+  const entry = CATALOGUE[0];
+  const start = defaultSelection(entry);
+  const fair = quoteFor(entry.slug, start);
+  assert.deepEqual(quoteFor(entry.slug, { ...start, totalSen: 1, lines: [] }), fair);
+  assert.equal(quoteFor(entry.slug, { ...start, quantity: 0 }).ok, false);
+  assert.equal(quoteFor("mug", start).ok, false);
+  assert.equal(quoteFor("__proto__", start).ok, false);
+});
+
+test("mistakes in the price data are named", () => {
+  const broken: PriceRule = {
+    slug: "flyer",
+    base: { kind: "list", by: "size", totals: { s: { 100: "RM35", 300: "9" }, xl: {} } },
+    extras: { finish: { gloss: {}, matt: { percent: 2.5 } }, paper: {} },
+  };
+  assert.deepEqual(checkPrices([broken, { ...countedPrice, slug: "mug" }], [listed, counted]), [
+    "sticker: has no prices",
+    'flyer: s × 100: "RM35" isn\'t a price in ringgit, like "12.50"',
+    "flyer: s × 200 has no price",
+    "flyer: l × 100 has no price",
+    "flyer: l × 200 has no price",
+    "flyer: s has a price for 300, which isn't sold",
+    'flyer: "xl" isn\'t a choice in size',
+    'flyer: "gloss" isn\'t a choice in finish',
+    "flyer: finish matt: the percentage must be a whole number, 0 or more",
+    'flyer: extras for "paper", which isn\'t an option group',
+    "mug: has prices but isn't in the catalogue",
+  ]);
+  const gap: PriceRule = {
+    ...countedPrice,
+    base: {
+      kind: "each",
+      setup: "0",
+      bands: [
+        { from: 5, each: "1" },
+        { from: 5, each: "1" },
+      ],
+    },
+  };
+  assert.deepEqual(checkPrices([gap], [counted]), [
+    "sticker: no price band covers 1",
+    "sticker: price bands must go from small to large",
+  ]);
+});
