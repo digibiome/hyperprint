@@ -7,13 +7,18 @@ import { checkEmail, type EmailStatus } from "@/lib/check-email";
 
 type Step = "email" | EmailStatus | "reset-sent";
 
-/** Email-first sign in / sign up: the step after "Continue" depends on whether the email has an account. */
-export default function AuthForm() {
+/**
+ * Email-first sign in / sign up: the step after "Continue" depends on whether the email has an account.
+ * `googleError` is the code better-auth redirects back with when Google sign-in fails.
+ */
+export default function AuthForm({ googleError }: { googleError?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Google was refused because the email has an account that was never verified.
+  const notLinked = googleError === "account_not_linked";
 
   async function run(task: () => Promise<void>) {
     setPending(true);
@@ -31,6 +36,7 @@ export default function AuthForm() {
     e.preventDefault();
     run(async () => {
       const status = await checkEmail(email);
+      if (status === "unverified" && notLinked) return sendReset();
       if (status === "unverified") await sendVerification();
       setStep(status);
     });
@@ -67,21 +73,28 @@ export default function AuthForm() {
     });
   }
 
-  function onForgot() {
-    run(async () => {
-      await authClient.requestPasswordReset({ email, redirectTo: "/account/reset-password" });
-      setStep("reset-sent");
-    });
+  async function sendReset() {
+    const { error } = await authClient.requestPasswordReset({ email, redirectTo: "/account/reset-password" });
+    if (error) return setError(error.message ?? "Couldn't send the link");
+    setStep("reset-sent");
   }
 
   function onGoogle() {
     run(async () => {
-      await authClient.signIn.social({ provider: "google", callbackURL: "/account" });
+      await authClient.signIn.social({ provider: "google", callbackURL: "/account", errorCallbackURL: "/account/login" });
     });
   }
 
   return (
     <div className="grid gap-4">
+      {step === "email" && googleError && (
+        <p role="alert">
+          {notLinked
+            ? "This email has an account that was never verified. Enter your email and we'll send a link to set a new password. Then you can use Google."
+            : "Couldn't sign in with Google. Try again."}
+        </p>
+      )}
+
       {step === "email" ? (
         <form onSubmit={onEmail} className="grid gap-2">
           <label htmlFor="email">Email</label>
@@ -100,7 +113,7 @@ export default function AuthForm() {
           <label htmlFor="password">Password</label>
           <input id="password" name="password" type="password" required autoComplete="current-password" autoFocus />
           <button type="submit" disabled={pending}>Sign in</button>
-          <button type="button" onClick={onForgot} disabled={pending}>Forgot password?</button>
+          <button type="button" onClick={() => run(sendReset)} disabled={pending}>Forgot password?</button>
         </form>
       )}
 
