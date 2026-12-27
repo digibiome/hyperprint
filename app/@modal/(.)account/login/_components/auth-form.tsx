@@ -76,7 +76,7 @@ export default function AuthForm() {
 
   function onGoogle() {
     run(async () => {
-      await authClient.signIn.social({ provider: "google", callbackURL: "/account" });
+      await authClient.signIn.social({ provider: "google", callbackURL: "/account", errorCallbackURL: "/account/login" });
     });
   }
 
