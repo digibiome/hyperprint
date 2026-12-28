@@ -25,19 +25,25 @@ export default function AuthForm({ googleError }: { googleError?: string }) {
     setError(null);
     try {
       await task();
+    } catch {
+      setError("Something went wrong. Try again.");
     } finally {
       setPending(false);
     }
   }
 
-  const sendVerification = () => authClient.sendVerificationEmail({ email, callbackURL: "/account" });
+  async function sendVerification() {
+    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/account" });
+    if (error) return setError(error.message ?? "Couldn't send the link");
+    setStep("unverified");
+  }
 
   function onEmail(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     run(async () => {
       const status = await checkEmail(email);
       if (status === "unverified" && notLinked) return sendReset();
-      if (status === "unverified") await sendVerification();
+      if (status === "unverified") return sendVerification();
       setStep(status);
     });
   }
@@ -47,10 +53,7 @@ export default function AuthForm({ googleError }: { googleError?: string }) {
     const password = String(new FormData(e.currentTarget).get("password"));
     run(async () => {
       const { error } = await authClient.signIn.email({ email, password });
-      if (error?.code === "EMAIL_NOT_VERIFIED") {
-        await sendVerification();
-        return setStep("unverified");
-      }
+      if (error?.code === "EMAIL_NOT_VERIFIED") return sendVerification();
       if (error) return setError(error.message ?? "Couldn't sign in");
       router.push("/account");
       router.refresh();
@@ -81,7 +84,8 @@ export default function AuthForm({ googleError }: { googleError?: string }) {
 
   function onGoogle() {
     run(async () => {
-      await authClient.signIn.social({ provider: "google", callbackURL: "/account", errorCallbackURL: "/account/login" });
+      const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/account", errorCallbackURL: "/account/login" });
+      if (error) setError(error.message ?? "Couldn't sign in with Google");
     });
   }
 
@@ -130,7 +134,7 @@ export default function AuthForm({ googleError }: { googleError?: string }) {
       {step === "unverified" && (
         <div className="grid gap-2">
           <p>Verify your email to continue. We sent a link to {email}.</p>
-          <button type="button" onClick={() => run(async () => void (await sendVerification()))} disabled={pending}>
+          <button type="button" onClick={() => run(sendVerification)} disabled={pending}>
             Resend link
           </button>
         </div>
