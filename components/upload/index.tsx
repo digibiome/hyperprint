@@ -27,7 +27,7 @@ export default function Upload() {
                     {item.name} × {item.quote.selection.quantity}
                   </span>
                   <span>{item.options.map((option) => option.choice).join(" | ")}</span>
-                  <input type="file" className="w-full min-w-0" />
+                  <input type="file" className="w-full min-w-0 border p-1" />
                 </label>
               </li>
             ))}
