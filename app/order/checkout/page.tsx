@@ -6,7 +6,7 @@ export default function CheckoutPage() {
   if (isLiveSite) notFound();
 
   return (
-    <main className="grid content-start">
+    <main className="min-w-0">
       <Checkout />
     </main>
   );
