@@ -1,16 +1,14 @@
-import type { CatalogueEntry, Specs } from "./types.ts";
+import type { CatalogueEntry, OptionGroup, QuantityRule, Specs } from "./types.ts";
 
 /*
- * PLACEHOLDER DATA. Every value here is made up to exercise the page.
- * The real launch range and options are still to be decided (DIGI-53).
+ * PLACEHOLDER DATA. All 12 products can be ordered at launch, but every option,
+ * quantity and spec here is made up. The real ones are still to be decided (DIGI-53).
  *
- * Three products, picked because they behave differently, not as a launch range:
- *   flyer    a fixed list of quantities
- *   booklet  a multipage product, with more options to reveal
- *   sticker  any quantity in a range
+ * Products only come in two sample shapes, flat and multipage, so nothing here
+ * suggests what a product really offers. Give a product its own entry as it's settled.
  */
 
-const SAMPLE_SPECS: Specs = {
+const SPECS: Specs = {
   function: "Placeholder",
   safeArea: "Placeholder",
   bleed: "Placeholder",
@@ -18,109 +16,50 @@ const SAMPLE_SPECS: Specs = {
   leadTime: "Placeholder",
 };
 
+/** Sold in fixed quantities, or in any quantity: which product does what is made up too. */
+const FIXED: QuantityRule = { choices: [100, 250, 500] };
+const ANY: QuantityRule = { min: 1, max: 5000, step: 1 };
+
+/** An option group with two made-up choices. */
+const group = (id: string, label: string, advanced = false): OptionGroup => ({
+  id,
+  label,
+  advanced,
+  choices: [1, 2].map((n) => ({ id: `${id}-${n}`, label: `Sample ${label.toLowerCase()} ${n}` })),
+});
+
+const flat = (slug: string, quantity: QuantityRule): CatalogueEntry => ({
+  slug,
+  options: [group("size", "Size"), group("material", "Material"), group("finishing", "Finishing", true)],
+  quantity,
+  specs: SPECS,
+});
+
+const multipage = (slug: string): CatalogueEntry => ({
+  slug,
+  options: [
+    group("size", "Size"),
+    group("pages", "Pages"),
+    group("material", "Material"),
+    group("cover", "Cover", true),
+    group("binding", "Binding", true),
+    group("finishing", "Finishing", true),
+  ],
+  quantity: ANY,
+  specs: SPECS,
+});
+
 export const SAMPLE_CATALOGUE: CatalogueEntry[] = [
-  {
-    slug: "flyer",
-    options: [
-      {
-        id: "size",
-        label: "Size",
-        choices: [
-          { id: "a5", label: "Sample size A5" },
-          { id: "a4", label: "Sample size A4" },
-        ],
-      },
-      {
-        id: "material",
-        label: "Material",
-        choices: [
-          { id: "paper-1", label: "Sample paper 1" },
-          { id: "paper-2", label: "Sample paper 2" },
-        ],
-      },
-      {
-        id: "finishing",
-        label: "Finishing",
-        advanced: true,
-        choices: [
-          { id: "none", label: "None" },
-          { id: "finish-1", label: "Sample finish 1" },
-        ],
-      },
-    ],
-    quantity: { choices: [100, 250, 500] },
-    specs: SAMPLE_SPECS,
-  },
-  {
-    slug: "booklet",
-    options: [
-      {
-        id: "size",
-        label: "Size",
-        choices: [
-          { id: "a5", label: "Sample size A5" },
-          { id: "a4", label: "Sample size A4" },
-        ],
-      },
-      {
-        id: "pages",
-        label: "Pages",
-        choices: [
-          { id: "8", label: "8 pages" },
-          { id: "16", label: "16 pages" },
-        ],
-      },
-      {
-        id: "material",
-        label: "Material",
-        choices: [
-          { id: "paper-1", label: "Sample paper 1" },
-          { id: "paper-2", label: "Sample paper 2" },
-        ],
-      },
-      {
-        id: "cover",
-        label: "Cover",
-        advanced: true,
-        choices: [
-          { id: "same", label: "Same as inside" },
-          { id: "cover-1", label: "Sample cover 1" },
-        ],
-      },
-      {
-        id: "binding",
-        label: "Binding",
-        advanced: true,
-        choices: [
-          { id: "binding-1", label: "Sample binding 1" },
-          { id: "binding-2", label: "Sample binding 2" },
-        ],
-      },
-    ],
-    quantity: { min: 10, max: 1000, step: 10 },
-    specs: SAMPLE_SPECS,
-  },
-  {
-    slug: "sticker",
-    options: [
-      {
-        id: "size",
-        label: "Size",
-        choices: [
-          { id: "small", label: "Sample size small" },
-          { id: "large", label: "Sample size large" },
-        ],
-      },
-      {
-        id: "material",
-        label: "Material",
-        choices: [
-          { id: "material-1", label: "Sample material 1" },
-          { id: "material-2", label: "Sample material 2" },
-        ],
-      },
-    ],
-    quantity: { min: 1, max: 5000, step: 1 },
-    specs: SAMPLE_SPECS,
-  },
+  flat("flyer", FIXED),
+  flat("name-card", FIXED),
+  flat("sticker", ANY),
+  flat("banner", ANY),
+  flat("bunting", ANY),
+  flat("wall-sticker", ANY),
+  multipage("corporate-profile"),
+  flat("invitation-card", FIXED),
+  multipage("guest-book"),
+  flat("brochure", FIXED),
+  multipage("booklet"),
+  multipage("book"),
 ];
