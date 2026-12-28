@@ -4,7 +4,7 @@ import { isLiveSite } from "@/lib/is-live-site";
 export default function BagPage() {
   if (!isLiveSite) {
     return (
-      <main className="grid content-start">
+      <main className="min-w-0">
         <Bag />
       </main>
     );
