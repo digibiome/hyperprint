@@ -14,7 +14,11 @@ export default async function OrdersPage() {
   if (isLiveSite) notFound();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/account/login");
-  const stored = await listOrders(session.user.id);
+  // The order tables aren't in any database yet (db/migrations/0001_orders.sql). Until they are, show the made-up orders.
+  const stored = await listOrders(session.user.id).catch((error) => {
+    console.error("Couldn't read the stored orders", error);
+    return [];
+  });
 
   return (
     <main className="grid content-start gap-4 p-6">
