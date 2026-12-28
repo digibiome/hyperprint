@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Configurator from "@/components/configurator";
 import { getProduct, PRODUCTS } from "@/lib/products";
 
 /**
@@ -17,7 +18,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[prod
   return (
     <main className="grid gap-4 p-6">
       <h1 className="text-2xl font-bold">{product.label.replace("\n", " ")}</h1>
-      {/* TODO: product details + quote */}
+      <Configurator slug={product.slug} />
     </main>
   );
 }

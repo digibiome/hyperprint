@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Configurator from "@/components/configurator";
 import { getProduct, PRODUCT_SECTION_ID } from "@/lib/products";
 
 /**
@@ -16,7 +17,7 @@ export default async function ProductSection({ params }: { params: Promise<{ pro
     <section id={PRODUCT_SECTION_ID} className="grid min-h-svh scroll-mt-32 content-start gap-4 p-6">
       {/* h2: the hero holds the homepage's h1. */}
       <h2 className="text-2xl font-bold">{product.label.replace("\n", " ")}</h2>
-      {/* TODO: product details + quote */}
+      <Configurator slug={product.slug} />
     </section>
   );
 }

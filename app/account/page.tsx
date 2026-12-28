@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { isLiveSite } from "@/lib/is-live-site";
 import LogOut from "./_components/log-out";
 
 export default async function AccountPage() {
@@ -16,6 +18,11 @@ export default async function AccountPage() {
         <p>
           {user.email} {user.emailVerified ? "(verified)" : "(not verified — check your inbox)"}
         </p>
+        {!isLiveSite && (
+          <Link href="/account/orders" prefetch={false}>
+            Orders (placeholder)
+          </Link>
+        )}
         <LogOut />
       </section>
     </main>
