@@ -37,7 +37,7 @@ export default function Checkout({ isDialog }: { isDialog?: boolean }) {
   }
 
   return (
-    <section className="grid gap-4 p-6">
+    <section className="grid w-lg max-w-full gap-4 p-6">
       <OrderSteps current="Checkout" />
       <h1 className="text-2xl font-bold">Review your order</h1>
       {step !== "paid" && (
@@ -78,11 +78,12 @@ export default function Checkout({ isDialog }: { isDialog?: boolean }) {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="min-w-0 border px-2 py-1"
                 />
               </label>
               <p>Please provide your email for account &amp; receipt.</p>
               <p>Demo: your email stays on this page. No account is made and no receipt is sent.</p>
-              <button type="submit" disabled={!isPriced} className="disabled:opacity-50">
+              <button type="submit" disabled={!isPriced} className="border px-3 py-1 disabled:opacity-50">
                 Proceed to pay
               </button>
             </form>

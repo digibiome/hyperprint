@@ -108,7 +108,11 @@ export default function ConfiguratorForm({
         </details>
       )}
       <Total result={result} onRetry={() => change(selection)}>
-        <button type="submit" disabled={typeof result !== "object" || !result.ok} className="disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={typeof result !== "object" || !result.ok}
+          className="border px-3 py-1 disabled:opacity-50"
+        >
           {line ? "Save changes" : "Add to bag"}
         </button>
       </Total>
