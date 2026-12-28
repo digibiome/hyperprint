@@ -1,15 +1,15 @@
-import { SAMPLE_CATALOGUE } from "./sample.ts";
+import { DEMO_CATALOGUE } from "./demo.ts";
 import type { CatalogueEntry } from "./types.ts";
 
 /**
  * The products that can be ordered. A product that isn't listed keeps its bare page.
- * Swap the sample for the real catalogue here once DIGI-53 settles it.
+ * Swap the demo for the real catalogue here once DIGI-53 settles it.
  */
-export const CATALOGUE: CatalogueEntry[] = SAMPLE_CATALOGUE;
+export const CATALOGUE: CatalogueEntry[] = DEMO_CATALOGUE;
 
 /**
- * The catalogue is sample data, so the live site must not show it.
- * Remove this check together with the sample.
+ * The catalogue is demo data, so the live site must not show it.
+ * Remove this check together with the demo.
  */
 const isLiveSite = process.env.VERCEL_ENV === "production";
 
