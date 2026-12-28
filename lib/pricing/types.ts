@@ -21,12 +21,12 @@ export type BasePrice =
 /** Units per piece, by choice id of one option group. Up to 2 decimals. */
 export type Units = { by: string; count: Record<string, number> };
 
-/** What a choice adds: once per order, per piece, and as a percentage of the base price without the job fee. */
+/** What a choice adds: once per item in the bag, per piece, and as a percentage of the base price without the job fee. */
 export type Extra = { once?: Ringgit; each?: Ringgit; percent?: number };
 
 export type PriceRule = {
   slug: string;
-  /** Charged once per order, however many pieces. */
+  /** Charged once per item in the bag, however many pieces it is for. */
   jobFee: Ringgit;
   /** The total goes up to the next multiple of this: "1" for whole ringgit, "0.01" for whole sen. */
   roundUpTo: Ringgit;
