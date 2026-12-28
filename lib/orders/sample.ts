@@ -9,7 +9,7 @@ import type { Order, OrderItem } from "./types.ts";
 
 /*
  * PLACEHOLDER DATA. Made-up orders, so the list has something to show: a new one with
- * every sample product in it, one in progress and one done.
+ * every product in it, one in progress and one done.
  */
 
 const items: OrderItem[] = CATALOGUE.map((entry) => {

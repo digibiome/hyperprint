@@ -12,7 +12,7 @@ export default function Total({ result, onRetry }: { result?: QuoteResult | "fai
         {result === undefined && <p>Total: working it out…</p>}
         {result === "failed" && <p>Couldn&apos;t work out the price.</p>}
         {typeof result === "object" && !result.ok && result.problems.map((problem) => <p key={problem}>{problem}</p>)}
-        {typeof result === "object" && result.ok && <p>Placeholder total: {formatSen(result.quote.totalSen)}</p>}
+        {typeof result === "object" && result.ok && <p>Demo total: {formatSen(result.quote.totalSen)}</p>}
       </div>
       {result === "failed" && (
         <button type="button" onClick={onRetry} className="justify-self-start">

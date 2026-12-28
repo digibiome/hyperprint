@@ -1,11 +1,11 @@
 import { getCatalogueEntry } from "../catalogue/index.ts";
 import { parseSelection } from "../catalogue/selection.ts";
 import { calculateQuote } from "./calculate.ts";
-import { SAMPLE_PRICES } from "./sample.ts";
+import { DEMO_PRICES } from "./demo.ts";
 import type { PriceRule, Quote } from "./types.ts";
 
-/** Swap the sample for the real prices here once DIGI-54 settles them. */
-export const PRICES: PriceRule[] = SAMPLE_PRICES;
+/** Swap the demo prices for the real ones here once DIGI-54 settles them. */
+export const PRICES: PriceRule[] = DEMO_PRICES;
 
 export type QuoteResult = { ok: true; quote: Quote } | { ok: false; problems: string[] };
 

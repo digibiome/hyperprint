@@ -1,7 +1,7 @@
 /*
  * Money is counted in whole numbers, so sums never drift by a sen.
- * Prices are worked out in hundredths of a sen, because one sticker can cost
- * less than a sen's worth of rounding, and each line is rounded to a whole sen.
+ * Prices are worked out in hundredths of a sen, because a rate per sticker or
+ * page can be less than a sen. Only what is shown and charged is in whole sen.
  */
 
 const PER_RINGGIT = 10_000;
@@ -14,9 +14,9 @@ export function parseRinggit(text: string): number {
   return Number(match[1]) * PER_RINGGIT + Number((match[2] ?? "").padEnd(4, "0"));
 }
 
-/** Hundredths of a sen to whole sen, half a sen rounding up. */
+/** Hundredths of a sen to whole sen, dropping the rest. */
 export function toSen(amount: number): number {
-  return Math.round(amount / PER_SEN);
+  return Math.floor(amount / PER_SEN);
 }
 
 const ringgit = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2 });
