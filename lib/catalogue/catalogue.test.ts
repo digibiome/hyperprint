@@ -34,6 +34,13 @@ test("the catalogue the site uses has no mistakes", () => {
   );
 });
 
+test("every product on the homepage can be ordered", () => {
+  assert.deepEqual(
+    CATALOGUE.map((entry) => entry.slug),
+    PRODUCTS.map((p) => p.slug),
+  );
+});
+
 test("every product in the catalogue starts on a selection that can be ordered", () => {
   for (const entry of CATALOGUE) {
     const selection = defaultSelection(entry);
