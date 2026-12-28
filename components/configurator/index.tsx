@@ -12,7 +12,7 @@ export default function Configurator({ slug }: { slug: string }) {
 
   return (
     <div className="grid gap-4">
-      <p>Placeholder options. Nothing here is a real product yet.</p>
+      <p>Demo options. Nothing here can be ordered yet.</p>
       {/* The key restarts the form from the new product's defaults when the product changes. */}
       <ConfiguratorForm key={slug} entry={entry} />
       <SpecList specs={entry.specs} />
