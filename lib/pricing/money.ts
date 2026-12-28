@@ -25,3 +25,10 @@ const ringgit = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2 });
 export function formatSen(sen: number): string {
   return `RM ${ringgit.format(sen / 100)}`;
 }
+
+const perPiece = new Intl.NumberFormat("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+
+/** A total shared over its pieces, to a tenth of a sen: a sticker can cost less than a sen. */
+export function formatEach(totalSen: number, quantity: number): string {
+  return `RM ${perPiece.format(totalSen / quantity / 100)}`;
+}

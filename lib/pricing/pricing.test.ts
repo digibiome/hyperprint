@@ -6,7 +6,7 @@ import type { CatalogueEntry } from "../catalogue/types.ts";
 import { calculateQuote } from "./calculate.ts";
 import { checkPrices } from "./check.ts";
 import { PRICES, quoteFor } from "./index.ts";
-import { formatSen, parseRinggit, toSen } from "./money.ts";
+import { formatEach, formatSen, parseRinggit, toSen } from "./money.ts";
 import type { PriceRule } from "./types.ts";
 
 const specs = { function: "", safeArea: "", bleed: "", artwork: "", leadTime: "" };
@@ -84,6 +84,12 @@ test("anything under a sen is dropped from a line", () => {
 test("amounts are shown in ringgit and sen", () => {
   assert.equal(formatSen(123_456), "RM 1,234.56");
   assert.equal(formatSen(50), "RM 0.50");
+});
+
+test("a price per piece shows part of a sen", () => {
+  assert.equal(formatEach(32_200, 5000), "RM 0.064");
+  assert.equal(formatEach(5_400, 100), "RM 0.54");
+  assert.equal(formatEach(6_300, 1), "RM 63.00");
 });
 
 test("a price list gives the total for that row and quantity", () => {

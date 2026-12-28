@@ -6,6 +6,8 @@ export type Status = { id: string; label: string; next: string[] };
 /** One product in an order. The names are copied in, so an old order still reads the same after the catalogue changes. */
 export type OrderItem = {
   product: string;
+  /** What the customer calls it. The product's name, unless they changed it in the bag. */
+  name: string;
   options: { label: string; choice: string }[];
   /** The price the customer agreed to. It's never worked out again. */
   quote: Quote;

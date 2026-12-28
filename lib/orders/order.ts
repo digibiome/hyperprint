@@ -3,9 +3,10 @@ import type { Quote } from "../pricing/types.ts";
 import type { Order, OrderItem, Status } from "./types.ts";
 
 /** Turn a quote into an order item, with the names as they are today. */
-export function createItem(product: string, entry: CatalogueEntry, quote: Quote): OrderItem {
+export function createItem(product: string, entry: CatalogueEntry, quote: Quote, name = product): OrderItem {
   return {
     product,
+    name,
     options: entry.options.map((group) => {
       const choice = group.choices.find((c) => c.id === quote.selection.options[group.id]);
       if (!choice) throw new Error(`${entry.slug}: the quote has no known choice for ${group.label}`);

@@ -10,8 +10,9 @@ export default function OrderDetail({ order }: { order: Order }) {
       <ul className="grid gap-2">
         {order.items.map((item, i) => (
           <li key={i}>
-            {item.product} × {item.quote.selection.quantity}, {formatSen(item.quote.totalSen)}
+            {item.name} × {item.quote.selection.quantity}, {formatSen(item.quote.totalSen)}
             <br />
+            {item.name !== item.product && `${item.product}. `}
             {item.options.map(({ label, choice }) => `${label}: ${choice}`).join(", ")}
           </li>
         ))}
