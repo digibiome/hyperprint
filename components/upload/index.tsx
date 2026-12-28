@@ -11,7 +11,7 @@ export default function Upload() {
   const order = demoOrderStore.useValue();
 
   return (
-    <section className="grid gap-4 p-6">
+    <section className="grid w-lg max-w-full gap-4 p-6">
       <OrderSteps current="Upload" />
       <h1 className="text-2xl font-bold">Upload your artwork</h1>
       {!order && <p>There&apos;s no order to upload artwork for.</p>}

@@ -25,7 +25,7 @@ export default function Bag({ isDialog }: { isDialog?: boolean }) {
   const total = ticked.reduce((sum, { result }) => sum + (result?.ok ? result.item.quote.totalSen : 0), 0);
 
   return (
-    <section className="grid gap-4 p-6">
+    <section className="grid w-lg max-w-full gap-4 p-6">
       <OrderSteps current="Bag" />
       <h1 className="text-2xl font-bold">Finalize your bag</h1>
       {bag === undefined && <p>Opening your bag…</p>}
@@ -73,7 +73,7 @@ export default function Bag({ isDialog }: { isDialog?: boolean }) {
               type="button"
               disabled={ticked.length === 0 || !isPriced}
               onClick={() => goToStep("/order/checkout", router, isDialog)}
-              className="disabled:opacity-50"
+              className="border px-3 py-1 disabled:opacity-50"
             >
               Proceed to checkout
             </button>

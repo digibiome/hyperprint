@@ -12,7 +12,7 @@ export default function BagActions({ line }: { line: BagLine }) {
           value={line.name}
           maxLength={MAX_NAME_LENGTH}
           onChange={(e) => bagStore.set(changeLine(bagStore.get(), line.id, { name: e.target.value }))}
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 border px-2"
         />
       </label>
       <div className="flex gap-6">

@@ -25,6 +25,7 @@ export default function DemoPayment({
           setState("paying");
           onPay().catch(() => setState("failed"));
         }}
+        className="border px-3 py-1 disabled:opacity-50"
       >
         {state === "paying" ? "Placing the demo order…" : `Pretend to pay ${formatSen(totalSen)}`}
       </button>

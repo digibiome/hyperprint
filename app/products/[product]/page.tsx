@@ -16,7 +16,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[prod
   if (!product) notFound();
 
   return (
-    <main className="grid gap-4 p-6">
+    <main className="grid content-start gap-4 p-6">
       <h1 className="text-2xl font-bold">{product.label.replace("\n", " ")}</h1>
       <Configurator slug={product.slug} />
     </main>
