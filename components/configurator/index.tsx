@@ -1,4 +1,6 @@
 import { getCatalogueEntry } from "@/lib/catalogue";
+import { defaultSelection } from "@/lib/catalogue/selection";
+import { quoteFor } from "@/lib/pricing";
 import ConfiguratorForm from "./form";
 import SpecList from "./spec-list";
 
@@ -12,9 +14,9 @@ export default function Configurator({ slug }: { slug: string }) {
 
   return (
     <div className="grid gap-4">
-      <p>Demo options. Nothing here can be ordered yet.</p>
+      <p>Demo options and prices. Nothing here can be ordered yet.</p>
       {/* The key restarts the form from the new product's defaults when the product changes. */}
-      <ConfiguratorForm key={slug} entry={entry} />
+      <ConfiguratorForm key={slug} entry={entry} initialQuote={quoteFor(slug, defaultSelection(entry))} />
       <SpecList specs={entry.specs} />
     </div>
   );
