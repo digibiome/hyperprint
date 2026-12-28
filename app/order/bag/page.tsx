@@ -1,4 +1,15 @@
+import Bag from "@/components/bag";
+import { isLiveSite } from "@/lib/is-live-site";
+
 export default function BagPage() {
+  if (!isLiveSite) {
+    return (
+      <main className="min-w-0">
+        <Bag />
+      </main>
+    );
+  }
+
   return (
     <main className="grid place-items-center">
       <section className="grid gap-4 p-6">

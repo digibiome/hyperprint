@@ -22,7 +22,7 @@ export default function Modal({ children }: { children: React.ReactNode }) {
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
       className="m-auto rounded-xs bg-surface-100 backdrop:bg-surface-600/40"
     >
-      <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="float-right p-3">
+      <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="absolute top-0 right-0 p-3">
         ×
       </button>
       {children}

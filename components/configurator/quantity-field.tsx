@@ -41,6 +41,7 @@ export default function QuantityField({
         step={rule.step}
         defaultValue={value}
         onChange={(e) => onChange(e.target.valueAsNumber)}
+        className="min-w-0 border px-2"
       />
     </label>
   );
